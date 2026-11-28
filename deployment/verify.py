@@ -12,6 +12,10 @@ import sys
 
 import numpy as np
 import pandas as pd
+
+# Windows terminals can't print the emoji in the answers without this
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 from sklearn.metrics import mean_absolute_error
 
 HERE = os.path.dirname(os.path.abspath(__file__))
