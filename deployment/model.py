@@ -54,6 +54,40 @@ def load_model():
     return model
 
 
+# ------------------------------------------------------------------ the desktop app's model
+# The same Random Forest, but trained on the CPU speed only. That is the one input
+# any Windows or Linux laptop can measure without special rights, and it is by far
+# the model's most important input: on the 15 test runs this version gets
+# MAE 4.2 / 7.8 and 13 of 15 right answers (the full model: 3.9 / 6.6, 13 of 15).
+SPEED_MODEL_FILE = os.path.join(HERE, "speed_model.joblib")
+
+
+def load_speed_model():
+    """Loads speed_model.joblib, or trains it from the dataset (about 1 second)."""
+    try:
+        saved = joblib.load(SPEED_MODEL_FILE)
+        if saved["sklearn_version"] == sklearn.__version__:
+            return saved["model"]
+    except Exception:
+        pass
+    df = pd.read_csv(TRAIN_CSV)
+    model = RandomForestRegressor(n_estimators=400, random_state=42,
+                                  max_depth=5, min_samples_leaf=5)
+    model.fit(df[["cpu_freq_mhz_mean"]], df[TARGETS])
+    try:
+        joblib.dump({"model": model, "sklearn_version": sklearn.__version__}, SPEED_MODEL_FILE)
+    except OSError:
+        pass
+    return model
+
+
+def predict_from_speed(model, cpu_speed_mhz):
+    """CPU speed (MHz) -> (energy saved %, extra time %)."""
+    x = pd.DataFrame({"cpu_freq_mhz_mean": [cpu_speed_mhz]})
+    energy, time = model.predict(x)[0]
+    return float(energy), float(time)
+
+
 def training_means():
     """Average of each input in the training data. Used when a value can't be
     measured (e.g. power and temperature inside a virtual machine)."""

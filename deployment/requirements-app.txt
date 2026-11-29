@@ -1,0 +1,7 @@
+# Python libraries for the desktop app (run_windows.bat and run_linux.sh install them).
+scikit-learn
+pandas
+numpy
+joblib
+psutil
+pywin32; sys_platform == "win32"
